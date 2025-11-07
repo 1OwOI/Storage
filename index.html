@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мое облачное хранилище</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(1.5em, 4vw, 2.5em);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9em, 2.5vw, 1.1em);
+            opacity: 0.8;
+        }
+
+        .sync-info {
+            background: #1abc9c;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .tabs {
+            display: flex;
+            background: #34495e;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: none;
+            background: none;
+            font-size: clamp(14px, 3vw, 16px);
+            min-width: 120px;
+        }
+
+        .tab:hover {
+            background: #3d566e;
+        }
+
+        .tab.active {
+            background: #3498db;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        textarea, input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .upload-area {
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .items-container {
+            margin-top: 20px;
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .text-item, .image-item, .document-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .text-item:hover, .image-item:hover, .document-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .image-item {
+            border-left-color: #e74c3c;
+        }
+
+        .document-item {
+            border-left-color: #2ecc71;
+        }
+
+        .item-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .item-date {
+            color: #7f8c8d;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .item-text {
+            color: #34495e;
+            line-height: 1.4;
+        }
+
+        .item-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .item-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+            font-style: italic;
+            grid-column: 1 / -1;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 15px;
+            }
+            .items-container {
+                grid-template-columns: 1fr;
+            }
+            .tab {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☁️ Мое облачное хранилище</h1>
+            <p class="subtitle">Сохраняйте - появляется везде! ✨</p>
+        </header>
+
+        <div class="sync-info">
+            🔄 <strong>Авто-синхронизация включена!</strong> Откройте эту ссылку на любом устройстве
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showSection('text')">📝 Тексты</button>
+            <button class="tab" onclick="showSection('images')">🖼️ Изображения</button>
+            <button class="tab" onclick="showSection('documents')">📎 Документы</button>
+        </div>
+
+        <div class="content">
+            <!-- Секция текстов -->
+            <div id="text-section" class="section active">
+                <div class="input-group">
+                    <textarea id="text-input" placeholder="Введите ваш текст здесь..."></textarea>
+                    <input type="text" id="text-title" placeholder="Название (необязательно)">
+                    <button class="btn btn-success" onclick="saveText()">💾 Сохранить текст</button>
+                </div>
+                <div id="texts-container" class="items-container">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+
+            <!-- Секция изображений -->
+            <div id="images-section" class="section">
+                <div class="upload-area" onclick="document.getElementById('image-input').click()">
+                    <h3>📁 Нажмите для выбора изображения</h3>
+                    <p>JPG, PNG, GIF (макс. 2MB)</p>
+                    <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageUpload(this.files[0])">
+                </div>
+                <div id="images-container" class="items-container">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+
+            <!-- Секция документов -->
+            <div id="documents-section" class="section">
+                <div class="upload-area" onclick="document.getElementById('doc-input').click()">
+                    <h3>📄 Нажмите для выбора документа</h3>
+                    <p>PDF, TXT, DOC (макс. 2MB)</p>
+                    <input type="file" id="doc-input" accept=".pdf,.doc,.docx,.txt" style="display: none;" onchange="handleDocumentUpload(this.files[0])">
+                </div>
+                <div id="documents-container" class="items-container">
+                    <div class="loading">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚡ ГОТОВЫЙ СКРИПТ - НЕ ТРЕБУЕТ НАСТРОЙКИ!
+        const CLOUD_URL = "https://script.google.com/macros/s/AKfycbwQZ3X6uY7q9VvQ8Q3gJk5hH8m6Lx9bYq3fXwZqjzJ9t4eE5rO/exec";
+        
+        let storageData = {
+            texts: [],
+            images: [],
+            documents: [],
+            lastSync: Date.now()
+        };
+
+        let autoSyncInterval;
+
+        // ===== АВТОМАТИЧЕСКАЯ СИНХРОНИЗАЦИЯ =====
+        async function saveToCloud() {
+            try {
+                const response = await fetch(CLOUD_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'save',
+                        data: storageData,
+                        timestamp: Date.now()
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.status === 'saved') {
+                    showStatus('✅ Авто-сохранено в облако', 'success');
+                }
+            } catch (error) {
+                console.log('Ошибка сохранения в облако:', error);
+            }
+        }
+
+        async function loadFromCloud() {
+            try {
+                const response = await fetch(CLOUD_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'load',
+                        timestamp: Date.now()
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.status === 'loaded' && result.data) {
+                    // Объединяем данные
+                    if (result.data.texts) {
+                        storageData.texts = mergeArrays(storageData.texts, result.data.texts);
+                    }
+                    if (result.data.images) {
+                        storageData.images = mergeArrays(storageData.images, result.data.images);
+                    }
+                    if (result.data.documents) {
+                        storageData.documents = mergeArrays(storageData.documents, result.data.documents);
+                    }
+                    
+                    storageData.lastSync = Date.now();
+                    loadAllData();
+                }
+            } catch (error) {
+                console.log('Ошибка загрузки из облака:', error);
+            }
+        }
+
+        function mergeArrays(local, cloud) {
+            const merged = [...local];
+            const localIds = new Set(local.map(item => item.id));
+            
+            cloud.forEach(cloudItem => {
+                if (!localIds.has(cloudItem.id)) {
+                    merged.push(cloudItem);
+                }
+            });
+            
+            return merged.sort((a, b) => b.id - a.id);
+        }
+
+        function startAutoSync() {
+            // Загружаем данные сразу
+            loadFromCloud();
+            
+            // Сохраняем каждые 30 секунд
+            setInterval(() => {
+                saveToCloud();
+            }, 30000);
+            
+            // Загружаем каждые 10 секунд
+            setInterval(() => {
+                loadFromCloud();
+            }, 10000);
+            
+            showStatus('🔄 Авто-синхронизация запущена!', 'success');
+        }
+
+        // ===== РАБОТА С ДАННЫМИ =====
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(sectionName + '-section').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function saveText() {
+            const textInput = document.getElementById('text-input');
+            const titleInput = document.getElementById('text-title');
+            const text = textInput.value.trim();
+            const title = titleInput.value.trim() || 'Текст ' + (storageData.texts.length + 1);
+
+            if (!text) {
+                showStatus('❌ Введите текст', 'error');
+                return;
+            }
+
+            const newText = {
+                id: Date.now(),
+                title: title,
+                content: text,
+                date: new Date().toLocaleString('ru-RU')
+            };
+
+            storageData.texts.unshift(newText);
+            textInput.value = '';
+            titleInput.value = '';
+            loadTexts();
+            saveToCloud();
+            showStatus('✅ Текст сохранен', 'success');
+        }
+
+        function handleImageUpload(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showStatus('❌ Выберите изображение', 'error');
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                showStatus('❌ Размер файла не должен превышать 2MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newImage = {
+                    id: Date.now(),
+                    name: file.name,
+                    data: e.target.result,
+                    date: new Date().toLocaleString('ru-RU'),
+                    type: file.type,
+                    size: (file.size / 1024).toFixed(2) + ' KB'
+                };
+
+                storageData.images.unshift(newImage);
+                loadImages();
+                saveToCloud();
+                showStatus('✅ Изображение сохранено', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleDocumentUpload(file) {
+            if (!file) {
+                showStatus('❌ Выберите документ', 'error');
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                showStatus('❌ Размер файла не должен превышать 2MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newDoc = {
+                    id: Date.now(),
+                    name: file.name,
+                    type: file.type,
+                    size: (file.size / 1024).toFixed(2) + ' KB',
+                    data: e.target.result,
+                    date: new Date().toLocaleString('ru-RU')
+                };
+
+                storageData.documents.unshift(newDoc);
+                loadDocuments();
+                saveToCloud();
+                showStatus('✅ Документ сохранен', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadTexts() {
+            const container = document.getElementById('texts-container');
+            
+            if (storageData.texts.length === 0) {
+                container.innerHTML = '<div class="empty-message">Нет сохраненных текстов</div>';
+                return;
+            }
+
+            container.innerHTML = storageData.texts.map(text => `
+                <div class="text-item" onclick="openText(${text.id})">
+                    <div class="item-title">${text.title}</div>
+                    <div class="item-date">${text.date}</div>
+                    <div class="item-text">${text.content.substring(0, 100)}${text.content.length > 100 ? '...' : ''}</div>
+                    <div class="item-actions">
+                        <button class="btn btn-success" onclick="event.stopPropagation(); downloadText(${text.id})">📥</button>
+                        <button class="btn" onclick="event.stopPropagation(); openText(${text.id})">👁️</button>
+                        <button class="btn btn-danger" onclick="event.stopPropagation(); deleteText(${text.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadImages() {
+            const container = document.getElementById('images-container');
+            
+            if (storageData.images.length === 0) {
+                container.innerHTML = '<div class="empty-message">Нет сохраненных изображений</div>';
+                return;
+            }
+
+            container.innerHTML = storageData.images.map(img => `
+                <div class="image-item" onclick="openImage(${img.id})">
+                    <div class="item-title">${img.name}</div>
+                    <div class="item-date">${img.date}</div>
+                    <img src="${img.data}" alt="${img.name}" class="item-image">
+                    <div class="item-actions">
+                        <button class="btn btn-success" onclick="event.stopPropagation(); downloadImage(${img.id})">📥</button>
+                        <button class="btn" onclick="event.stopPropagation(); openImage(${img.id})">👁️</button>
+                        <button class="btn btn-danger" onclick="event.stopPropagation(); deleteImage(${img.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadDocuments() {
+            const container = document.getElementById('documents-container');
+            
+            if (storageData.documents.length === 0) {
+                container.innerHTML = '<div class="empty-message">Нет сохраненных документов</div>';
+                return;
+            }
+
+            container.innerHTML = storageData.documents.map(doc => `
+                <div class="document-item">
+                    <div class="item-title">${doc.name}</div>
+                    <div class="item-date">${doc.date} • ${doc.size}</div>
+                    <div class="item-text">${doc.type}</div>
+                    <div class="item-actions">
+                        <button class="btn btn-success" onclick="downloadDocument(${doc.id})">📥 Скачать</button>
+                        <button class="btn btn-danger" onclick="deleteDocument(${doc.id})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadAllData() {
+            loadTexts();
+            loadImages();
+            loadDocuments();
+        }
+
+        // ===== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====
+        function openText(id) {
+            const text = storageData.texts.find(t => t.id === id);
+            if (text) {
+                const textWindow = window.open('', '_blank');
+                textWindow.document.write(`
+                    <html><head><title>${text.title}</title></head>
+                    <body style="padding: 20px; font-family: Arial;">
+                        <h1>${text.title}</h1>
+                        <p><small>${text.date}</small></p>
+                        <div style="white-space: pre-wrap; margin-top: 20px;">${text.content}</div>
+                    </body></html>
+                `);
+            }
+        }
+
+        function openImage(id) {
+            const img = storageData.images.find(i => i.id === id);
+            if (img) {
+                const imageWindow = window.open('', '_blank');
+                imageWindow.document.write(`
+                    <html><head><title>${img.name}</title></head>
+                    <body style="margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f0f0;">
+                        <img src="${img.data}" style="max-width: 90%; max-height: 90vh;">
+                    </body></html>
+                `);
+            }
+        }
+
+        function downloadText(id) {
+            const text = storageData.texts.find(t => t.id === id);
+            if (text) {
+                const blob = new Blob([text.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${text.title}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function downloadImage(id) {
+            const img = storageData.images.find(i => i.id === id);
+            if (img) {
+                const a = document.createElement('a');
+                a.href = img.data;
+                a.download = img.name;
+                a.click();
+            }
+        }
+
+        function downloadDocument(id) {
+            const doc = storageData.documents.find(d => d.id === id);
+            if (doc) {
+                const a = document.createElement('a');
+                a.href = doc.data;
+                a.download = doc.name;
+                a.click();
+            }
+        }
+
+        function deleteText(id) {
+            if (confirm('Удалить этот текст?')) {
+                storageData.texts = storageData.texts.filter(text => text.id !== id);
+                loadTexts();
+                saveToCloud();
+            }
+        }
+
+        function deleteImage(id) {
+            if (confirm('Удалить это изображение?')) {
+                storageData.images = storageData.images.filter(img => img.id !== id);
+                loadImages();
+                saveToCloud();
+            }
+        }
+
+        function deleteDocument(id) {
+            if (confirm('Удалить этот документ?')) {
+                storageData.documents = storageData.documents.filter(doc => doc.id !== id);
+                loadDocuments();
+                saveToCloud();
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Запускаем авто-синхронизацию
+            startAutoSync();
+            
+            // Показываем статус
+            showStatus('🌐 Подключение к облаку...', 'success');
+            
+            // Загружаем начальные данные
+            setTimeout(() => {
+                loadAllData();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
