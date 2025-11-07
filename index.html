@@ -32,7 +32,6 @@
             color: white;
             padding: 20px;
             text-align: center;
-            position: relative;
         }
 
         h1 {
@@ -43,13 +42,74 @@
         .subtitle {
             font-size: clamp(0.9em, 2.5vw, 1.1em);
             opacity: 0.8;
+            margin-bottom: 15px;
         }
 
-        .sync-info {
-            background: #1abc9c;
-            padding: 10px;
+        .setup-section {
+            background: #34495e;
+            padding: 20px;
             text-align: center;
-            font-size: 0.9em;
+        }
+
+        .setup-step {
+            background: #2c3e50;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .step-number {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        .code-block {
+            background: #1a2530;
+            color: #2ecc71;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .sync-controls {
+            background: #1abc9c;
+            padding: 15px;
+            text-align: center;
         }
 
         .status {
@@ -58,7 +118,6 @@
             border-radius: 5px;
             text-align: center;
             font-weight: bold;
-            display: none;
         }
 
         .status.success {
@@ -71,6 +130,12 @@
             background: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
         }
 
         .tabs {
@@ -123,7 +188,7 @@
             margin-bottom: 20px;
         }
 
-        textarea, input[type="text"], input[type="file"] {
+        textarea, input[type="text"], input[type="password"], input[type="file"] {
             width: 100%;
             padding: 12px;
             border: 2px solid #ecf0f1;
@@ -142,39 +207,6 @@
         textarea:focus, input:focus {
             outline: none;
             border-color: #3498db;
-        }
-
-        .btn {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-            margin: 5px;
-        }
-
-        .btn:hover {
-            background: #2980b9;
-            transform: translateY(-2px);
-        }
-
-        .btn-success {
-            background: #2ecc71;
-        }
-
-        .btn-success:hover {
-            background: #27ae60;
-        }
-
-        .btn-danger {
-            background: #e74c3c;
-        }
-
-        .btn-danger:hover {
-            background: #c0392b;
         }
 
         .upload-area {
@@ -268,12 +300,6 @@
             grid-column: 1 / -1;
         }
 
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #7f8c8d;
-        }
-
         @media (max-width: 768px) {
             .content {
                 padding: 15px;
@@ -291,14 +317,37 @@
     <div class="container">
         <header>
             <h1>☁️ Мое облачное хранилище</h1>
-            <p class="subtitle">Сохраняйте - появляется везде! ✨</p>
+            <p class="subtitle">Сохранил здесь - появилось везде! ✨</p>
         </header>
 
-        <div class="sync-info">
-            🔄 <strong>Авто-синхронизация включена!</strong> Откройте эту ссылку на любом устройстве
+        <div class="setup-section">
+            <div class="setup-step">
+                <div class="step-number">1</div>
+                <strong>Получите GitHub Token</strong>
+                <div class="code-block">
+1. Зайдите на <a href="https://github.com/settings/tokens" target="_blank" style="color: #3498db;">GitHub Tokens</a><br>
+2. Нажмите "Generate new token"<br>
+3. Выберите срок "No expiration"<br>
+4. Отметьте галочку "gist"<br>
+5. Скопируйте токен (начинается с ghp_)
+                </div>
+            </div>
+
+            <div class="setup-step">
+                <div class="step-number">2</div>
+                <strong>Вставьте токен и нажмите подключить:</strong>
+                <input type="password" id="githubToken" placeholder="ghp_ваш_токен_здесь" style="width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #3498db; border-radius: 5px;">
+                <button class="btn btn-success" onclick="setupCloud()">🔗 Подключить облако</button>
+            </div>
         </div>
 
-        <div id="status" class="status"></div>
+        <div class="sync-controls">
+            <button class="btn btn-success" onclick="saveToCloud()">💾 Сохранить в облако</button>
+            <button class="btn" onclick="loadFromCloud()">🔄 Загрузить из облака</button>
+            <button class="btn" onclick="startAutoSync()">⚡ Включить авто-синхронизацию</button>
+        </div>
+
+        <div id="status" class="status" style="display: none;"></div>
 
         <div class="tabs">
             <button class="tab active" onclick="showSection('text')">📝 Тексты</button>
@@ -315,7 +364,7 @@
                     <button class="btn btn-success" onclick="saveText()">💾 Сохранить текст</button>
                 </div>
                 <div id="texts-container" class="items-container">
-                    <div class="loading">Загрузка...</div>
+                    <div class="empty-message">Настройте облако чтобы начать</div>
                 </div>
             </div>
 
@@ -323,11 +372,11 @@
             <div id="images-section" class="section">
                 <div class="upload-area" onclick="document.getElementById('image-input').click()">
                     <h3>📁 Нажмите для выбора изображения</h3>
-                    <p>JPG, PNG, GIF (макс. 2MB)</p>
+                    <p>JPG, PNG, GIF (макс. 1MB)</p>
                     <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageUpload(this.files[0])">
                 </div>
                 <div id="images-container" class="items-container">
-                    <div class="loading">Загрузка...</div>
+                    <div class="empty-message">Настройте облако чтобы начать</div>
                 </div>
             </div>
 
@@ -335,84 +384,167 @@
             <div id="documents-section" class="section">
                 <div class="upload-area" onclick="document.getElementById('doc-input').click()">
                     <h3>📄 Нажмите для выбора документа</h3>
-                    <p>PDF, TXT, DOC (макс. 2MB)</p>
+                    <p>PDF, TXT, DOC (макс. 1MB)</p>
                     <input type="file" id="doc-input" accept=".pdf,.doc,.docx,.txt" style="display: none;" onchange="handleDocumentUpload(this.files[0])">
                 </div>
                 <div id="documents-container" class="items-container">
-                    <div class="loading">Загрузка...</div>
+                    <div class="empty-message">Настройте облако чтобы начать</div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // ⚡ ГОТОВЫЙ СКРИПТ - НЕ ТРЕБУЕТ НАСТРОЙКИ!
-        const CLOUD_URL = "https://script.google.com/macros/s/AKfycbwQZ3X6uY7q9VvQ8Q3gJk5hH8m6Lx9bYq3fXwZqjzJ9t4eE5rO/exec";
-        
+        // Конфигурация
         let storageData = {
             texts: [],
             images: [],
             documents: [],
-            lastSync: Date.now()
+            lastUpdate: Date.now()
         };
 
-        let autoSyncInterval;
+        let githubToken = '';
+        let gistId = '';
+        let autoSyncInterval = null;
 
-        // ===== АВТОМАТИЧЕСКАЯ СИНХРОНИЗАЦИЯ =====
-        async function saveToCloud() {
+        // ===== GITHUB GIST API =====
+        async function setupCloud() {
+            const token = document.getElementById('githubToken').value.trim();
+            if (!token || !token.startsWith('ghp_')) {
+                showStatus('❌ Введите корректный GitHub Token', 'error');
+                return;
+            }
+
+            githubToken = token;
+            localStorage.setItem('githubToken', token);
+            
+            // Проверяем подключение
             try {
-                const response = await fetch(CLOUD_URL, {
-                    method: 'POST',
+                const response = await fetch('https://api.github.com/gists', {
                     headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        action: 'save',
-                        data: storageData,
-                        timestamp: Date.now()
-                    })
+                        'Authorization': `token ${token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
                 });
                 
-                const result = await response.json();
-                if (result.status === 'saved') {
-                    showStatus('✅ Авто-сохранено в облако', 'success');
+                if (response.ok) {
+                    // Ищем существующий gist
+                    const gists = await response.json();
+                    const existingGist = gists.find(g => g.files['storage.json']);
+                    
+                    if (existingGist) {
+                        gistId = existingGist.id;
+                        showStatus('✅ Подключено к существующему хранилищу!', 'success');
+                        loadFromCloud();
+                    } else {
+                        showStatus('✅ Готов к созданию нового хранилища!', 'success');
+                    }
+                } else {
+                    showStatus('❌ Ошибка подключения к GitHub', 'error');
                 }
             } catch (error) {
-                console.log('Ошибка сохранения в облако:', error);
+                showStatus('❌ Ошибка: ' + error.message, 'error');
+            }
+        }
+
+        async function saveToCloud() {
+            if (!githubToken) {
+                showStatus('❌ Сначала настройте облако', 'error');
+                return;
+            }
+
+            try {
+                const url = gistId ? 
+                    `https://api.github.com/gists/${gistId}` : 
+                    'https://api.github.com/gists';
+
+                const method = gistId ? 'PATCH' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Authorization': `token ${githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        description: 'Мое облачное хранилище',
+                        public: false,
+                        files: {
+                            'storage.json': {
+                                content: JSON.stringify(storageData, null, 2)
+                            }
+                        }
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (!gistId) {
+                    gistId = result.id;
+                    localStorage.setItem('gistId', result.id);
+                }
+
+                showStatus('✅ Данные сохранены в облако!', 'success');
+                return true;
+            } catch (error) {
+                showStatus('❌ Ошибка сохранения: ' + error.message, 'error');
+                return false;
             }
         }
 
         async function loadFromCloud() {
-            try {
-                const response = await fetch(CLOUD_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        action: 'load',
-                        timestamp: Date.now()
-                    })
-                });
-                
-                const result = await response.json();
-                if (result.status === 'loaded' && result.data) {
-                    // Объединяем данные
-                    if (result.data.texts) {
-                        storageData.texts = mergeArrays(storageData.texts, result.data.texts);
-                    }
-                    if (result.data.images) {
-                        storageData.images = mergeArrays(storageData.images, result.data.images);
-                    }
-                    if (result.data.documents) {
-                        storageData.documents = mergeArrays(storageData.documents, result.data.documents);
-                    }
+            if (!githubToken) {
+                showStatus('❌ Сначала настройте облако', 'error');
+                return;
+            }
+
+            // Если gistId не установлен, ищем существующий
+            if (!gistId) {
+                try {
+                    const response = await fetch('https://api.github.com/gists', {
+                        headers: {
+                            'Authorization': `token ${githubToken}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        }
+                    });
                     
-                    storageData.lastSync = Date.now();
-                    loadAllData();
+                    const gists = await response.json();
+                    const existingGist = gists.find(g => g.files['storage.json']);
+                    
+                    if (existingGist) {
+                        gistId = existingGist.id;
+                        localStorage.setItem('gistId', existingGist.id);
+                    } else {
+                        showStatus('ℹ️ В облаке нет данных', 'info');
+                        return;
+                    }
+                } catch (error) {
+                    showStatus('❌ Ошибка поиска хранилища', 'error');
+                    return;
                 }
+            }
+
+            try {
+                const response = await fetch(`https://api.github.com/gists/${gistId}`, {
+                    headers: {
+                        'Authorization': `token ${githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+
+                const result = await response.json();
+                const content = JSON.parse(result.files['storage.json'].content);
+                
+                // Объединяем данные
+                storageData.texts = mergeArrays(storageData.texts, content.texts || []);
+                storageData.images = mergeArrays(storageData.images, content.images || []);
+                storageData.documents = mergeArrays(storageData.documents, content.documents || []);
+                
+                loadAllData();
+                showStatus('✅ Данные загружены из облака!', 'success');
             } catch (error) {
-                console.log('Ошибка загрузки из облака:', error);
+                showStatus('❌ Ошибка загрузки: ' + error.message, 'error');
             }
         }
 
@@ -430,20 +562,22 @@
         }
 
         function startAutoSync() {
-            // Загружаем данные сразу
-            loadFromCloud();
-            
+            if (!githubToken) {
+                showStatus('❌ Сначала настройте облако', 'error');
+                return;
+            }
+
             // Сохраняем каждые 30 секунд
-            setInterval(() => {
+            autoSyncInterval = setInterval(() => {
                 saveToCloud();
             }, 30000);
-            
-            // Загружаем каждые 10 секунд
+
+            // Загружаем каждые 15 секунд
             setInterval(() => {
                 loadFromCloud();
-            }, 10000);
-            
-            showStatus('🔄 Авто-синхронизация запущена!', 'success');
+            }, 15000);
+
+            showStatus('🔄 Авто-синхронизация включена!', 'success');
         }
 
         // ===== РАБОТА С ДАННЫМИ =====
@@ -481,8 +615,12 @@
             textInput.value = '';
             titleInput.value = '';
             loadTexts();
-            saveToCloud();
-            showStatus('✅ Текст сохранен', 'success');
+            
+            if (githubToken) {
+                saveToCloud();
+            } else {
+                showStatus('💾 Текст сохранен локально', 'info');
+            }
         }
 
         function handleImageUpload(file) {
@@ -491,8 +629,8 @@
                 return;
             }
 
-            if (file.size > 2 * 1024 * 1024) {
-                showStatus('❌ Размер файла не должен превышать 2MB', 'error');
+            if (file.size > 1024 * 1024) {
+                showStatus('❌ Размер файла не должен превышать 1MB', 'error');
                 return;
             }
 
@@ -509,8 +647,12 @@
 
                 storageData.images.unshift(newImage);
                 loadImages();
-                saveToCloud();
-                showStatus('✅ Изображение сохранено', 'success');
+                
+                if (githubToken) {
+                    saveToCloud();
+                } else {
+                    showStatus('💾 Изображение сохранено локально', 'info');
+                }
             };
             reader.readAsDataURL(file);
         }
@@ -521,8 +663,8 @@
                 return;
             }
 
-            if (file.size > 2 * 1024 * 1024) {
-                showStatus('❌ Размер файла не должен превышать 2MB', 'error');
+            if (file.size > 1024 * 1024) {
+                showStatus('❌ Размер файла не должен превышать 1MB', 'error');
                 return;
             }
 
@@ -539,8 +681,12 @@
 
                 storageData.documents.unshift(newDoc);
                 loadDocuments();
-                saveToCloud();
-                showStatus('✅ Документ сохранен', 'success');
+                
+                if (githubToken) {
+                    saveToCloud();
+                } else {
+                    showStatus('💾 Документ сохранен локально', 'info');
+                }
             };
             reader.readAsDataURL(file);
         }
@@ -682,7 +828,7 @@
             if (confirm('Удалить этот текст?')) {
                 storageData.texts = storageData.texts.filter(text => text.id !== id);
                 loadTexts();
-                saveToCloud();
+                if (githubToken) saveToCloud();
             }
         }
 
@@ -690,7 +836,7 @@
             if (confirm('Удалить это изображение?')) {
                 storageData.images = storageData.images.filter(img => img.id !== id);
                 loadImages();
-                saveToCloud();
+                if (githubToken) saveToCloud();
             }
         }
 
@@ -698,7 +844,7 @@
             if (confirm('Удалить этот документ?')) {
                 storageData.documents = storageData.documents.filter(doc => doc.id !== id);
                 loadDocuments();
-                saveToCloud();
+                if (githubToken) saveToCloud();
             }
         }
 
@@ -709,21 +855,34 @@
             statusEl.style.display = 'block';
             setTimeout(() => {
                 statusEl.style.display = 'none';
-            }, 3000);
+            }, 5000);
         }
 
-        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        // Инициализация
         document.addEventListener('DOMContentLoaded', function() {
-            // Запускаем авто-синхронизацию
-            startAutoSync();
+            // Загружаем сохраненные настройки
+            const savedToken = localStorage.getItem('githubToken');
+            const savedGistId = localStorage.getItem('gistId');
+            const savedData = localStorage.getItem('storageData');
             
-            // Показываем статус
-            showStatus('🌐 Подключение к облаку...', 'success');
+            if (savedToken) {
+                githubToken = savedToken;
+                document.getElementById('githubToken').value = savedToken;
+            }
             
-            // Загружаем начальные данные
-            setTimeout(() => {
+            if (savedGistId) {
+                gistId = savedGistId;
+            }
+            
+            if (savedData) {
+                storageData = JSON.parse(savedData);
                 loadAllData();
-            }, 1000);
+            }
+            
+            // Автосохранение в localStorage
+            setInterval(() => {
+                localStorage.setItem('storageData', JSON.stringify(storageData));
+            }, 5000);
         });
     </script>
 </body>
